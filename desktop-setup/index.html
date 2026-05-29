@@ -1,0 +1,2054 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Setup Builder</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet">
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    :root {
+      --bg: #0a0a0c;
+      --bg2: #111113;
+      --bg3: #18181c;
+      --bg4: #202025;
+      --border: rgba(255, 255, 255, 0.06);
+      --border2: rgba(255, 255, 255, 0.11);
+      --text: #efefef;
+      --text2: #888896;
+      --text3: #4a4a58;
+      --accent: #c8ff00;
+      --accent-dim: rgba(200, 255, 0, 0.15);
+    }
+
+    html,
+    body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Outfit', sans-serif;
+      overflow-x: hidden
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 28px;
+      height: 52px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      position: sticky;
+      top: 0;
+      z-index: 50
+    }
+
+    .logo {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -.3px;
+      display: flex;
+      align-items: center;
+      gap: 7px
+    }
+
+    .logo-dot {
+      width: 7px;
+      height: 7px;
+      background: var(--accent);
+      border-radius: 50%
+    }
+
+    .topbar-right {
+      display: flex;
+      gap: 8px;
+      align-items: center
+    }
+
+    .tbtn {
+      padding: 6px 14px;
+      border: 1px solid var(--border2);
+      border-radius: 7px;
+      background: transparent;
+      color: var(--text2);
+      font-size: 12px;
+      font-family: 'Outfit', sans-serif;
+      cursor: pointer;
+      transition: all .15s
+    }
+
+    .tbtn:hover {
+      border-color: var(--accent);
+      color: var(--accent)
+    }
+
+    .page {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 32px 16px 80px;
+      min-height: calc(100vh - 52px)
+    }
+
+    .intro {
+      text-align: center;
+      margin-bottom: 40px
+    }
+
+    .intro h1 {
+      font-size: 38px;
+      font-weight: 800;
+      letter-spacing: -1.5px;
+      line-height: 1.1;
+      margin-bottom: 8px
+    }
+
+    .intro h1 em {
+      font-style: normal;
+      color: var(--accent)
+    }
+
+    .intro p {
+      font-size: 14px;
+      color: var(--text2)
+    }
+
+    .scene-outer {
+      width: 100%;
+      max-width: 1080px;
+      position: relative
+    }
+
+    .room {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16/9;
+      background: radial-gradient(ellipse 80% 60% at 50% 110%, #1a1a20 0%, transparent 70%), linear-gradient(180deg, #0e0e12 0%, #0a0a0c 100%);
+      border-radius: 20px;
+      border: 1px solid var(--border2);
+      overflow: hidden
+    }
+
+    .room-wall {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 52%;
+      background: linear-gradient(180deg, #12121a 0%, #0f0f16 100%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04)
+    }
+
+    .room-floor {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 48%;
+      background: linear-gradient(180deg, #0c0c10 0%, #080809 100%)
+    }
+
+    .desk-body {
+      position: absolute;
+      left: 4%;
+      right: 4%;
+      top: 42%;
+      height: 20%;
+      background: linear-gradient(180deg, #1e1e28 0%, #16161e 100%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      clip-path: polygon(2% 0%, 98% 0%, 100% 100%, 0% 100%);
+      z-index: 2
+    }
+
+    .desk-front {
+      position: absolute;
+      left: 0%;
+      right: 0%;
+      top: calc(42% + 20%);
+      height: 3.5%;
+      background: linear-gradient(180deg, #141418, #0f0f13);
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      z-index: 2
+    }
+
+    .desk-leg {
+      position: absolute;
+      width: 1.2%;
+      background: linear-gradient(180deg, #1a1a22, #0e0e12);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      top: calc(42% + 23.5%);
+      z-index: 1
+    }
+
+    .desk-leg.left {
+      left: 6%;
+      height: 18%
+    }
+
+    .desk-leg.right {
+      right: 6%;
+      height: 18%
+    }
+
+    /* SLOTS */
+    .slot {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      z-index: 10;
+      transition: all .2s cubic-bezier(.4, 0, .2, 1)
+    }
+
+    .slot-btn {
+      border-radius: 50%;
+      border: 1.5px dashed rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.04);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: inherit;
+      color: rgba(255, 255, 255, 0.25);
+      transition: all .2s;
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0
+    }
+
+    .slot:hover .slot-btn {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+      color: var(--accent);
+      box-shadow: 0 0 20px rgba(200, 255, 0, 0.15)
+    }
+
+    .slot-label {
+      font-size: 9px;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--text3);
+      white-space: nowrap;
+      letter-spacing: .5px;
+      transition: color .2s;
+      text-align: center;
+      pointer-events: none
+    }
+
+    .slot:hover .slot-label {
+      color: var(--text2)
+    }
+
+    .slot.filled .slot-btn {
+      border-style: solid;
+      border-color: rgba(255, 255, 255, 0.12);
+      background: var(--bg3);
+      overflow: hidden
+    }
+
+    .slot.filled:hover .slot-btn {
+      border-color: var(--accent);
+      box-shadow: 0 0 20px rgba(200, 255, 0, 0.1)
+    }
+
+    .slot-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%
+    }
+
+    .slot-emoji {
+      font-size: inherit;
+      line-height: 1;
+      position: relative;
+      z-index: 1
+    }
+
+    .slot.loading .slot-btn {
+      border-color: rgba(200, 255, 0, .2);
+      background: rgba(200, 255, 0, .03);
+      cursor: wait
+    }
+
+    .slot-spinner {
+      width: 40%;
+      height: 40%;
+      border: 1.5px solid rgba(200, 255, 0, .15);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin .7s linear infinite
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg)
+      }
+    }
+
+    .plus-icon {
+      font-size: 120%;
+      line-height: 1;
+      font-weight: 300
+    }
+
+    /* SIZES */
+    .sz-wall {
+      width: 56px;
+      height: 56px;
+      font-size: 20px
+    }
+
+    .sz-monitor-main {
+      width: 80px;
+      height: 80px;
+      font-size: 26px
+    }
+
+    .sz-monitor-sec {
+      width: 60px;
+      height: 60px;
+      font-size: 22px
+    }
+
+    .sz-desk-lg {
+      width: 50px;
+      height: 50px;
+      font-size: 18px
+    }
+
+    .sz-desk-md {
+      width: 42px;
+      height: 42px;
+      font-size: 15px
+    }
+
+    .sz-desk-sm {
+      width: 34px;
+      height: 34px;
+      font-size: 13px
+    }
+
+    .sz-floor-lg {
+      width: 64px;
+      height: 64px;
+      font-size: 22px
+    }
+
+    .sz-floor-md {
+      width: 50px;
+      height: 50px;
+      font-size: 18px
+    }
+
+    .sz-floor-sm {
+      width: 38px;
+      height: 38px;
+      font-size: 14px
+    }
+
+    /* MODAL */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .8);
+      backdrop-filter: blur(10px);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px
+    }
+
+    .overlay.open {
+      display: flex
+    }
+
+    .modal {
+      background: var(--bg2);
+      border: 1px solid var(--border2);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 440px;
+      padding: 24px;
+      animation: mIn .18s ease
+    }
+
+    @keyframes mIn {
+      from {
+        opacity: 0;
+        transform: scale(.95) translateY(8px)
+      }
+
+      to {
+        opacity: 1;
+        transform: none
+      }
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 18px
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -.3px
+    }
+
+    .modal-tag {
+      font-size: 11px;
+      color: var(--text3);
+      font-family: 'JetBrains Mono', monospace;
+      margin-top: 2px
+    }
+
+    .close-btn {
+      width: 28px;
+      height: 28px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: transparent;
+      color: var(--text3);
+      font-size: 15px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all .15s;
+      flex-shrink: 0
+    }
+
+    .close-btn:hover {
+      border-color: var(--border2);
+      color: var(--text)
+    }
+
+    .m-tabs {
+      display: flex;
+      gap: 3px;
+      background: var(--bg3);
+      border-radius: 9px;
+      padding: 3px;
+      margin-bottom: 18px
+    }
+
+    .m-tab {
+      flex: 1;
+      padding: 7px;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      color: var(--text3);
+      font-size: 12px;
+      font-weight: 500;
+      font-family: 'Outfit', sans-serif;
+      cursor: pointer;
+      transition: all .15s
+    }
+
+    .m-tab.active {
+      background: var(--bg4);
+      color: var(--text);
+      border: 1px solid var(--border2)
+    }
+
+    .m-pane {
+      display: none
+    }
+
+    .m-pane.active {
+      display: block
+    }
+
+    .ptextarea {
+      width: 100%;
+      background: var(--bg3);
+      border: 1px solid var(--border2);
+      border-radius: 9px;
+      padding: 11px 13px;
+      color: var(--text);
+      font-size: 13px;
+      font-family: 'Outfit', sans-serif;
+      line-height: 1.6;
+      resize: none;
+      outline: none;
+      min-height: 90px;
+      transition: border-color .15s
+    }
+
+    .ptextarea:focus {
+      border-color: var(--accent)
+    }
+
+    .ptextarea::placeholder {
+      color: var(--text3)
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 9px
+    }
+
+    .chip {
+      padding: 3px 9px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      font-size: 10px;
+      color: var(--text3);
+      cursor: pointer;
+      transition: all .12s;
+      font-family: 'JetBrains Mono', monospace
+    }
+
+    .chip:hover {
+      border-color: var(--accent);
+      color: var(--accent)
+    }
+
+    .upload-zone {
+      border: 1.5px dashed var(--border2);
+      border-radius: 10px;
+      padding: 28px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: all .15s;
+      position: relative
+    }
+
+    .upload-zone:hover,
+    .upload-zone.drag {
+      border-color: var(--accent);
+      background: rgba(200, 255, 0, .03)
+    }
+
+    .upload-zone input {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%
+    }
+
+    .upload-icon {
+      font-size: 24px;
+      margin-bottom: 6px
+    }
+
+    .upload-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text2);
+      margin-bottom: 3px
+    }
+
+    .upload-sub {
+      font-size: 11px;
+      color: var(--text3)
+    }
+
+    .uprev {
+      margin-top: 10px;
+      display: none
+    }
+
+    .uprev img {
+      width: 100%;
+      max-height: 120px;
+      object-fit: contain;
+      border-radius: 8px;
+      border: 1px solid var(--border)
+    }
+
+    .submit-btn {
+      width: 100%;
+      margin-top: 18px;
+      padding: 11px;
+      background: var(--accent);
+      border: none;
+      border-radius: 9px;
+      color: #08080a;
+      font-size: 13px;
+      font-weight: 700;
+      font-family: 'Outfit', sans-serif;
+      cursor: pointer;
+      transition: all .15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px
+    }
+
+    .submit-btn:hover {
+      background: #b8ee00
+    }
+
+    .submit-btn:active {
+      transform: scale(.98)
+    }
+
+    .submit-btn:disabled {
+      opacity: .5;
+      cursor: not-allowed
+    }
+
+    /* STATUS STEPS shown inside modal while loading */
+    .status-steps {
+      margin-top: 12px;
+      display: none;
+      flex-direction: column;
+      gap: 6px
+    }
+
+    .status-steps.visible {
+      display: flex
+    }
+
+    .status-step {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text3);
+      font-family: 'JetBrains Mono', monospace;
+      transition: color .3s
+    }
+
+    .status-step.done {
+      color: var(--accent)
+    }
+
+    .status-step.active {
+      color: var(--text2)
+    }
+
+    .step-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--text3);
+      flex-shrink: 0;
+      transition: background .3s
+    }
+
+    .status-step.done .step-dot {
+      background: var(--accent)
+    }
+
+    .status-step.active .step-dot {
+      background: var(--text2);
+      animation: blink 1s ease-in-out infinite
+    }
+
+    @keyframes blink {
+
+      0%,
+      100% {
+        opacity: 1
+      }
+
+      50% {
+        opacity: .3
+      }
+    }
+
+    /* SUMMARY */
+    .summary {
+      width: 100%;
+      max-width: 1080px;
+      margin-top: 20px;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 20px
+    }
+
+    .sum-head {
+      font-size: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--text3);
+      letter-spacing: 1px;
+      margin-bottom: 10px;
+      text-transform: uppercase
+    }
+
+    .sum-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px
+    }
+
+    .sum-pill {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      font-size: 11px;
+      color: var(--text2)
+    }
+
+    .sum-dot {
+      width: 5px;
+      height: 5px;
+      background: var(--accent);
+      border-radius: 50%;
+      flex-shrink: 0
+    }
+
+    .sum-empty {
+      font-size: 12px;
+      color: var(--text3);
+      font-style: italic
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(70px);
+      background: var(--bg4);
+      border: 1px solid var(--border2);
+      border-radius: 9px;
+      padding: 9px 18px;
+      font-size: 12px;
+      color: var(--text);
+      z-index: 999;
+      transition: transform .25s;
+      white-space: nowrap
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0)
+    }
+
+    ::-webkit-scrollbar {
+      width: 5px
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--bg4);
+      border-radius: 3px
+    }
+
+    /* ── TOTAL COST BADGE ── */
+    .cost-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 14px;
+      background: var(--bg3);
+      border: 1px solid var(--border2);
+      border-radius: 99px;
+      font-size: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--text2);
+      transition: all .3s
+    }
+
+    .cost-badge.has-cost {
+      border-color: var(--accent);
+      color: var(--accent)
+    }
+
+    .cost-badge-label {
+      color: var(--text3);
+      font-size: 10px
+    }
+
+    /* ── THEME PRESETS ── */
+    .presets-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+      justify-content: center
+    }
+
+    .preset-btn {
+      padding: 6px 16px;
+      border: 1px solid var(--border2);
+      border-radius: 99px;
+      background: var(--bg2);
+      color: var(--text2);
+      font-size: 12px;
+      font-family: 'Outfit', sans-serif;
+      cursor: pointer;
+      transition: all .15s;
+      display: flex;
+      align-items: center;
+      gap: 6px
+    }
+
+    .preset-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent)
+    }
+
+    .preset-btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-dim)
+    }
+
+    /* ── AI FULL BUILD BUTTON ── */
+    .autobuild-bar {
+      width: 100%;
+      max-width: 1080px;
+      margin-bottom: 20px;
+      display: flex;
+      gap: 10px;
+      align-items: center
+    }
+
+    .autobuild-input {
+      flex: 1;
+      background: var(--bg2);
+      border: 1px solid var(--border2);
+      border-radius: 10px;
+      padding: 10px 14px;
+      color: var(--text);
+      font-size: 13px;
+      font-family: 'Outfit', sans-serif;
+      outline: none;
+      transition: border-color .15s
+    }
+
+    .autobuild-input:focus {
+      border-color: var(--accent)
+    }
+
+    .autobuild-input::placeholder {
+      color: var(--text3)
+    }
+
+    .autobuild-btn {
+      padding: 10px 20px;
+      background: var(--accent);
+      border: none;
+      border-radius: 10px;
+      color: #08080a;
+      font-size: 13px;
+      font-weight: 700;
+      font-family: 'Outfit', sans-serif;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all .15s
+    }
+
+    .autobuild-btn:hover {
+      background: #b8ee00
+    }
+
+    .autobuild-btn:disabled {
+      opacity: .5;
+      cursor: not-allowed
+    }
+
+    /* ── RATING PANEL ── */
+    .rating-panel {
+      width: 100%;
+      max-width: 1080px;
+      margin-top: 16px;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 22px;
+      display: none
+    }
+
+    .rating-panel.visible {
+      display: block
+    }
+
+    .rating-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px
+    }
+
+    .rating-title {
+      font-size: 11px;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--text3);
+      letter-spacing: 1px;
+      text-transform: uppercase
+    }
+
+    .rating-score {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: -1px
+    }
+
+    .rating-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 12px
+    }
+
+    .rating-row {
+      display: flex;
+      align-items: center;
+      gap: 10px
+    }
+
+    .rating-row-label {
+      font-size: 11px;
+      color: var(--text3);
+      font-family: 'JetBrains Mono', monospace;
+      width: 90px;
+      flex-shrink: 0
+    }
+
+    .rating-bar-track {
+      flex: 1;
+      height: 4px;
+      background: var(--bg4);
+      border-radius: 2px;
+      overflow: hidden
+    }
+
+    .rating-bar-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 2px;
+      transition: width .8s cubic-bezier(.4, 0, .2, 1)
+    }
+
+    .rating-text {
+      font-size: 12px;
+      color: var(--text2);
+      line-height: 1.6
+    }
+
+    .rate-btn {
+      padding: 6px 14px;
+      border: 1px solid var(--border2);
+      border-radius: 7px;
+      background: transparent;
+      color: var(--text2);
+      font-size: 11px;
+      font-family: 'Outfit', sans-serif;
+      cursor: pointer;
+      transition: all .15s
+    }
+
+    .rate-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent)
+    }
+
+    /* ── ENHANCED SUMMARY PILLS with buy link ── */
+    .sum-pill a.buy-link {
+      color: var(--text3);
+      font-size: 10px;
+      text-decoration: none;
+      margin-left: 4px;
+      transition: color .15s
+    }
+
+    .sum-pill a.buy-link:hover {
+      color: var(--accent)
+    }
+
+    /* ── SAVE/LOAD MODAL ── */
+    .sl-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .8);
+      backdrop-filter: blur(10px);
+      z-index: 300;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px
+    }
+
+    .sl-overlay.open {
+      display: flex
+    }
+
+    .sl-modal {
+      background: var(--bg2);
+      border: 1px solid var(--border2);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 420px;
+      padding: 24px;
+      animation: mIn .18s ease
+    }
+
+    .sl-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 14px
+    }
+
+    .sl-textarea {
+      width: 100%;
+      background: var(--bg3);
+      border: 1px solid var(--border2);
+      border-radius: 9px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-size: 11px;
+      font-family: 'JetBrains Mono', monospace;
+      line-height: 1.5;
+      resize: vertical;
+      outline: none;
+      min-height: 100px
+    }
+
+    .sl-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px
+    }
+
+    .sl-btn {
+      flex: 1;
+      padding: 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border2);
+      background: var(--bg3);
+      color: var(--text2);
+      font-size: 12px;
+      font-family: 'Outfit', sans-serif;
+      cursor: pointer;
+      transition: all .15s
+    }
+
+    .sl-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent)
+    }
+
+    .sl-btn.primary {
+      background: var(--accent);
+      color: #08080a;
+      border-color: var(--accent);
+      font-weight: 700
+    }
+
+    .sl-btn.primary:hover {
+      background: #b8ee00
+    }
+
+    /* ── AUTOBUILD PROGRESS OVERLAY ── */
+    .ab-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .85);
+      backdrop-filter: blur(12px);
+      z-index: 400;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px
+    }
+
+    .ab-overlay.open {
+      display: flex
+    }
+
+    .ab-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text)
+    }
+
+    .ab-sub {
+      font-size: 13px;
+      color: var(--text2);
+      font-family: 'JetBrains Mono', monospace
+    }
+
+    .ab-progress {
+      width: 280px;
+      height: 3px;
+      background: var(--bg4);
+      border-radius: 2px;
+      overflow: hidden
+    }
+
+    .ab-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: 2px;
+      transition: width .4s ease
+    }
+
+    .ab-slots {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      max-width: 400px
+    }
+
+    .ab-slot-tag {
+      padding: 3px 10px;
+      border-radius: 99px;
+      border: 1px solid var(--border2);
+      font-size: 11px;
+      color: var(--text3);
+      font-family: 'JetBrains Mono', monospace;
+      transition: all .3s
+    }
+
+    .ab-slot-tag.done {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-dim)
+    }
+
+    .ab-slot-tag.active {
+      border-color: var(--text2);
+      color: var(--text2)
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="topbar">
+    <div class="logo">
+      <div class="logo-dot"></div>Setup Builder
+    </div>
+    <div class="topbar-right">
+      <div class="cost-badge" id="costBadge">
+        <span class="cost-badge-label">total</span>
+        <span id="costTotal">$0</span>
+      </div>
+      <button class="tbtn" onclick="openSaveLoad()">Save / Load</button>
+      <button class="tbtn" onclick="clearAll()">Clear</button>
+      <button class="tbtn" onclick="exportSetup()">Export list</button>
+    </div>
+  </div>
+
+  <div class="page">
+    <div class="intro">
+      <h1>Build your<br><em>dream setup</em></h1>
+      <p>Click any + to place a component exactly where it lives</p>
+    </div>
+
+    <!-- THEME PRESETS -->
+    <div class="presets-bar" id="presetsBar">
+      <button class="preset-btn" onclick="applyTheme('white')">⬜ All White</button>
+      <button class="preset-btn" onclick="applyTheme('black')">⬛ All Black</button>
+      <button class="preset-btn" onclick="applyTheme('rgb')">🌈 RGB Gaming</button>
+      <button class="preset-btn" onclick="applyTheme('wood')">🪵 Minimal Wood</button>
+      <button class="preset-btn" onclick="applyTheme('studio')">🎙️ Creator Studio</button>
+      <button class="preset-btn" onclick="applyTheme('cyber')">⚡ Cyberpunk</button>
+    </div>
+
+    <!-- AI FULL BUILD -->
+    <div class="autobuild-bar">
+      <input class="autobuild-input" id="abInput"
+        placeholder="e.g. $2000 all-white gaming setup, or minimal dark developer workstation…">
+      <button class="autobuild-btn" id="abBtn" onclick="autoBuild()">✦ AI Full Build</button>
+    </div>
+
+    <div class="scene-outer">
+      <div class="room">
+        <div class="room-wall"></div>
+        <div class="room-floor"></div>
+        <div class="desk-body"></div>
+        <div class="desk-front"></div>
+        <div class="desk-leg left"></div>
+        <div class="desk-leg right"></div>
+
+        <!-- WALL -->
+        <div class="slot sz-wall" id="slot-wallart-l" data-type="Wall Art / Poster" style="left:10%;top:22%"
+          onclick="openModal('slot-wallart-l')">
+          <div class="slot-btn sz-wall">
+            <div class="plus-icon">+</div>
+          </div>
+          <div class="slot-label">wall art</div>
+        </div>
+        <div class="slot sz-wall" id="slot-ledpanel" data-type="LED Panel / Neon Sign" style="left:20%;top:15%"
+          onclick="openModal('slot-ledpanel')">
+          <div class="slot-btn sz-wall">
+            <div class="plus-icon">+</div>
+          </div>
+          <div class="slot-label">led / neon</div>
+        </div>
+        <div class="slot sz-monitor-sec" id="slot-monitor-l" data-type="Left Monitor" style="left:31%;top:30%"
+          onclick="openModal('slot-monitor-l')">
+          <div class="slot-btn sz-monitor-sec">
+            <div class="plus-icon">+</div>
+          </div>
+          <div class="slot-label">monitor L</div>
+        </div>
+        <div class="slot sz-monitor-main" id="slot-monitor-main" data-type="Main Monitor" style="left:50%;top:28%"
+          onclick="openModal('slot-monitor-main')">
+          <div class="slot-btn sz-monitor-main">
+            <div class="plus-icon">+</div>
+          </div>
+          <div class="slot-label">main monitor</div>
+        </div>
+        <div class="slot sz-monitor-sec" id="slot-monitor-r" data-type="Right Monitor" style="left:69%;top:30%"
+          onclick="openModal('slot-monitor-r')">
+          <div class="slot-btn sz-monitor-sec">
+            <div class="plus-icon">+</div>
+          </div>
+          <div class="slot-label">monitor R</div>
+        </div>
+        <div class="slot sz-wall" id="slot-shelf" data-type="Shelf / Storage" style="left:82%;top:18%"
+          onclick="openModal('slot-shelf')">
+          <div class="slot-btn sz-wall">
+            <div class="plus-icon">+</div>
+          </div>
+          <div class="slot-label">shelf</div>
+        </div>
+        <div class="slot sz-wall" id="slot-wallart-r" data-type="Wall Decor / Clock" style="left:91%;top:26%"
+          onclick="openModal('slot-wallart-r')">
+          <div class="slot-btn sz-wall">
+            <div class="plus-icon">+</div>
+          </div>
+          <div class="slot-label">wall decor</div>
+        </div>
+
+        <!-- DESK BACK -->
+        <div class="slot sz-desk-lg" id="slot-speaker-l" data-type="Left Speaker" style="left:22%;top:46%"
+          onclick="openModal('slot-speaker-l')">
+          <div class="slot-btn sz-desk-lg">
+            <div class="plus-icon">+</div>
+          </div>
+          <div class="slot-label">speaker L</div>
+        </div>
+        <div class="slot sz-desk-sm" id="slot-webcam" data-type="Webcam" style="left:50%;top:19%"
+          onclick="openModal('slot-webcam')">
+          <div class="slot-btn sz-desk-sm">
+            <div class="plus-icon">+</div>
+          </div>
+          <div class="slot-label">webcam</div>
+        </div>
+        <div class="slot sz-desk-md" id="slot-mic" data-type="Microphone" style="left:35%;top:46%"
+          onclick="openModal('slot-mic')">
+          <div class="slot-btn sz-desk-md">
+            <div class="plus-icon">+</div>
+          </div>
+          <div class="slot-label">mic</div>
+        </div>
+        <div class="slot sz-desk-sm" id="slot-streamdeck" data-type="Stream Deck / Macro Pad" style="left:43%;top:50%"
+          onclick="openModal('slot-streamdeck')">
+          <div class="slot-btn sz-desk-sm">
+            <div class="plus-icon">+</div>
+          </div>
+          <div class="slot-label">macro pad</div>
+        </div>
+        <div class="slot sz-desk-md" id="slot-lamp" data-type="Desk Lamp / Key Light" style="left:63%;top:45%"
+          onclick="openModal('slot-lamp')">
+          <div class="slot-btn sz-desk-md">
+            <div class="plus-icon">+</div>
+          </div>
+          <div class="slot-label">desk lamp</div>
+        </div>
+        <div class="slot sz-desk-lg" id="slot-speaker-r" data-type="Right Speaker" style="left:78%;top:46%"
+          onclick="openModal('slot-speaker-r')">
+          <div class="slot-btn sz-desk-lg">
+            <div class="plus-icon">+</div>
+          </div>
+          <div class="slot-label">speaker R</div>
+        </div>
+        <div class="slot sz-desk-sm" id="slot-deskdecor" data-type="Desk Decor / Figure" style="left:86%;top:49%"
+          onclick="openModal('slot-deskdecor')">
+          <div class="slot-btn sz-desk-sm">
+            <div class="plus-icon">+</div>
+          </div>
+          <div class="slot-label">decor</div>
+        </div>
+        <div class="slot sz-desk-sm" id="slot-hub" data-type="USB Hub / Dock" style="left:57%;top:51%"
+          onclick="openModal('slot-hub')">
+          <div class="slot-btn sz-desk-sm">
+            <div class="plus-icon">+</div>
+          </div>
+          <div class="slot-label">hub / dock</div>
+        </div>
+
+        <!-- DESK FRONT -->
+        <div class="slot sz-desk-lg" id="slot-keyboard" data-type="Keyboard" style="left:46%;top:59%"
+          onclick="openModal('slot-keyboard')">
+          <div class="slot-btn sz-desk-lg">
+            <div class="plus-icon">+</div>
+          </div>
+          <div class="slot-label">keyboard</div>
+        </div>
+        <div class="slot sz-desk-md" id="slot-mouse" data-type="Mouse" style="left:62%;top:58%"
+          onclick="openModal('slot-mouse')">
+          <div class="slot-btn sz-desk-md">
+            <div class="plus-icon">+</div>
+          </div>
+          <div class="slot-label">mouse</div>
+        </div>
+        <div class="slot sz-desk-lg" id="slot-deskmat" data-type="Desk Mat / Mousepad" style="left:54%;top:55%"
+          onclick="openModal('slot-deskmat')">
+          <div class="slot-btn sz-desk-lg">
+            <div class="plus-icon">+</div>
+          </div>
+          <div class="slot-label">desk mat</div>
+        </div>
+        <div class="slot sz-desk-md" id="slot-headset" data-type="Headset / Headphones" style="left:28%;top:56%"
+          onclick="openModal('slot-headset')">
+          <div class="slot-btn sz-desk-md">
+            <div class="plus-icon">+</div>
+          </div>
+          <div class="slot-label">headset</div>
+        </div>
+        <div class="slot sz-desk-sm" id="slot-wristrest" data-type="Wrist Rest" style="left:40%;top:63%"
+          onclick="openModal('slot-wristrest')">
+          <div class="slot-btn sz-desk-sm">
+            <div class="plus-icon">+</div>
+          </div>
+          <div class="slot-label">wrist rest</div>
+        </div>
+
+        <!-- FLOOR -->
+        <div class="slot sz-floor-lg" id="slot-pc" data-type="PC Tower / Case" style="left:14%;top:78%"
+          onclick="openModal('slot-pc')">
+          <div class="slot-btn sz-floor-lg">
+            <div class="plus-icon">+</div>
+          </div>
+          <div class="slot-label">PC tower</div>
+        </div>
+        <div class="slot sz-floor-lg" id="slot-chair" data-type="Chair" style="left:50%;top:82%"
+          onclick="openModal('slot-chair')">
+          <div class="slot-btn sz-floor-lg">
+            <div class="plus-icon">+</div>
+          </div>
+          <div class="slot-label">chair</div>
+        </div>
+        <div class="slot sz-floor-md" id="slot-desk" data-type="Desk" style="left:76%;top:70%"
+          onclick="openModal('slot-desk')">
+          <div class="slot-btn sz-floor-md">
+            <div class="plus-icon">+</div>
+          </div>
+          <div class="slot-label">desk</div>
+        </div>
+        <div class="slot sz-floor-md" id="slot-floormat" data-type="Floor Mat / Rug" style="left:50%;top:92%"
+          onclick="openModal('slot-floormat')">
+          <div class="slot-btn sz-floor-md">
+            <div class="plus-icon">+</div>
+          </div>
+          <div class="slot-label">floor mat</div>
+        </div>
+        <div class="slot sz-floor-sm" id="slot-plant" data-type="Plant / Floor Decor" style="left:88%;top:80%"
+          onclick="openModal('slot-plant')">
+          <div class="slot-btn sz-floor-sm">
+            <div class="plus-icon">+</div>
+          </div>
+          <div class="slot-label">plant</div>
+        </div>
+        <div class="slot sz-floor-sm" id="slot-cables" data-type="Cable Management" style="left:36%;top:72%"
+          onclick="openModal('slot-cables')">
+          <div class="slot-btn sz-floor-sm">
+            <div class="plus-icon">+</div>
+          </div>
+          <div class="slot-label">cables</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="summary">
+      <div class="sum-head" style="display:flex;align-items:center;justify-content:space-between">
+        <span>// build list</span>
+        <button class="rate-btn" onclick="rateSetup()">✦ Rate my setup</button>
+      </div>
+      <div class="sum-items" id="sumItems"><span class="sum-empty">Nothing added yet — click any + to start</span></div>
+    </div>
+
+    <!-- RATING PANEL -->
+    <div class="rating-panel" id="ratingPanel">
+      <div class="rating-head">
+        <span class="rating-title">// setup rating</span>
+        <span class="rating-score" id="ratingScore">—</span>
+      </div>
+      <div class="rating-bars" id="ratingBars"></div>
+      <div class="rating-text" id="ratingText"></div>
+    </div>
+  </div>
+
+  <!-- MODAL -->
+  <div class="overlay" id="overlay" onclick="onBg(event)">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <div class="modal-title" id="mTitle">Add Component</div>
+          <div class="modal-tag" id="mTag"></div>
+        </div>
+        <button class="close-btn" onclick="closeModal()">✕</button>
+      </div>
+      <div class="m-tabs">
+        <button class="m-tab active" id="tabP" onclick="switchTab('prompt')">✦ Describe</button>
+        <button class="m-tab" id="tabU" onclick="switchTab('upload')">↑ Upload photo</button>
+      </div>
+      <div class="m-pane active" id="paneP">
+        <textarea class="ptextarea" id="ptxt" placeholder="e.g. white low-profile mechanical keyboard, 65%"
+          rows="3"></textarea>
+        <div class="chips" id="mChips"></div>
+      </div>
+      <div class="m-pane" id="paneU">
+        <div class="upload-zone" id="upZone">
+          <input type="file" accept="image/*" id="fileIn" onchange="onFile(event)">
+          <div class="upload-icon">📂</div>
+          <div class="upload-label">Drop an image or click to browse</div>
+          <div class="upload-sub">AI will identify & fetch a real photo</div>
+        </div>
+        <div class="uprev" id="uprev"><img id="upimg" src="" alt="preview"></div>
+      </div>
+
+      <!-- Live status steps shown while processing -->
+      <div class="status-steps" id="statusSteps">
+        <div class="status-step" id="step1">
+          <div class="step-dot"></div><span id="step1txt">identifying product…</span>
+        </div>
+        <div class="status-step" id="step2">
+          <div class="step-dot"></div><span id="step2txt">searching real image…</span>
+        </div>
+        <div class="status-step" id="step3">
+          <div class="step-dot"></div><span id="step3txt">placing in setup…</span>
+        </div>
+      </div>
+
+      <button class="submit-btn" id="sbtn" onclick="submit()">Place in setup ↗</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- SAVE/LOAD MODAL -->
+  <div class="sl-overlay" id="slOverlay" onclick="if(event.target===this)closeSaveLoad()">
+    <div class="sl-modal">
+      <div class="sl-title">Save / Load Build</div>
+      <textarea class="sl-textarea" id="slData"
+        placeholder="Your saved build JSON will appear here. Paste a saved build to load it."></textarea>
+      <div class="sl-row">
+        <button class="sl-btn" onclick="closeSaveLoad()">Cancel</button>
+        <button class="sl-btn" onclick="saveBuild()">Copy Save</button>
+        <button class="sl-btn primary" onclick="loadBuild()">Load →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AUTOBUILD PROGRESS OVERLAY -->
+  <div class="ab-overlay" id="abOverlay">
+    <div class="ab-title">Building your setup…</div>
+    <div class="ab-sub" id="abStatus">asking AI for components…</div>
+    <div class="ab-progress">
+      <div class="ab-bar" id="abBar"></div>
+    </div>
+    <div class="ab-slots" id="abSlots"></div>
+  </div>
+
+  <script>
+    // ==========================================
+    // CONFIGURATION — paste your keys here
+    // ==========================================
+    const GEMINI_API_KEY = windows.GEMINI_API_KEY || "";
+    const GOOGLE_API_KEY = windows.GOOGLE_API_KEY || "";
+    const GOOGLE_CX = windows.GOOGLE_CX || "";
+
+    const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_API_KEY}`;
+
+    // ── SHARED SCHEMA for all Gemini product calls ──────────────
+    const PRODUCT_SCHEMA = {
+      responseMimeType: "application/json",
+      responseSchema: {
+        type: "OBJECT",
+        properties: {
+          name: { type: "STRING" },
+          brand: { type: "STRING" },
+          price: { type: "STRING" },
+          emoji: { type: "STRING" },
+          short: { type: "STRING" }
+        },
+        required: ["name", "brand", "price", "emoji", "short"]
+      }
+    };
+
+    const SYSTEM_PROMPT = "You are a PC/desk setup hardware expert. Pick a specific, real, retail product model matching the category and user description. Be precise with exact model names.";
+
+    const CHIPS = {
+      'Main Monitor': ['4K 144Hz IPS', 'ultrawide curved', 'OLED 27"', 'dual arm mounted'],
+      'Left Monitor': ['vertical portrait', '27" 1440p', '144Hz gaming', 'ultrawide'],
+      'Right Monitor': ['27" 4K', 'vertical rotated', 'secondary display', 'curved 34"'],
+      'PC Tower / Case': ['ITX white glass', 'ATX full tower RGB', 'silent black mid', 'open frame'],
+      'Keyboard': ['65% wireless white', 'TKL mechanical RGB', 'compact low profile', '60% minimal'],
+      'Mouse': ['ultralight gaming', 'wireless ergonomic', 'silent office', 'vertical ergonomic'],
+      'Chair': ['mesh ergonomic', 'gaming racing seat', 'executive leather', 'neutral fabric'],
+      'Desk': ['white standing motorised', 'solid walnut wood', 'black steel frame', 'L-shaped corner'],
+      'Desk Mat / Mousepad': ['XL all-black', 'white marble', 'dark leather look', 'RGB border XXL'],
+      'Left Speaker': ['studio monitor', 'Bluetooth bookshelf', 'gaming 2.0', 'compact USB'],
+      'Right Speaker': ['studio monitor', 'Bluetooth bookshelf', 'gaming 2.0', 'compact USB'],
+      'Microphone': ['USB arm condenser', 'XLR broadcast dynamic', 'compact USB desktop', 'streaming mic boom'],
+      'Webcam': ['4K streaming HDR', '1080p autofocus', 'mirrorless cam mount', 'built-in ring light'],
+      'Headset / Headphones': ['wireless over-ear gaming', 'audiophile open-back', 'studio closed-back', 'IEM in-ear'],
+      'Desk Lamp / Key Light': ['LED key light panel', 'architect swing arm', 'bias LED strip', 'smart RGB bulb'],
+      'LED Panel / Neon Sign': ['custom neon sign', 'LED grid panel', 'ambient bias bar', 'Govee RGBIC'],
+      'Wall Art / Poster': ['abstract minimal print', 'gaming poster', 'dark botanical', 'custom canvas'],
+      'Wall Decor / Clock': ['minimal wall clock', 'floating shelf', 'gallery wall frames', 'vinyl record frame'],
+      'Shelf / Storage': ['floating wall shelf', 'cable tray shelf', 'pegboard panel', 'slatwall storage'],
+      'Stream Deck / Macro Pad': ['Elgato Stream Deck XL', 'IQUNIX macro pad', 'Loupedeck Edit', 'DIY QMK macropad'],
+      'USB Hub / Dock': ['USB-C 10-in-1 hub', 'Thunderbolt 4 dock', 'USB 3.0 7-port', 'anker vertical dock'],
+      'Desk Decor / Figure': ['anime figure', 'succulent plant', 'lego set', 'vinyl toy'],
+      'Wrist Rest': ['memory foam wrist rest', 'wooden wrist pad', 'magnetic leather', 'gel wrist cushion'],
+      'Cable Management': ['cable raceway tray', 'velcro ties bundle', 'cable box conceal', 'under desk tray'],
+      'Floor Mat / Rug': ['anti-fatigue standing mat', 'dark hexagon rug', 'minimal wool rug', 'interlocking foam'],
+      'Plant / Floor Decor': ['tall fiddle leaf fig', 'snake plant pot', 'neon pothos', 'bamboo palm'],
+    };
+
+    let activeId = null, activeTab = 'prompt', fileB64 = null, fileMime = null;
+    const slotData = {};
+
+    // ── MODAL ─────────────────────────────────────────────────────
+    function openModal(id) {
+      const slot = document.getElementById(id);
+      if (slot.classList.contains('loading')) return;
+      activeId = id; fileB64 = null; fileMime = null;
+      const type = slot.dataset.type;
+      document.getElementById('mTitle').textContent = 'Add ' + type;
+      document.getElementById('mTag').textContent = '// ' + id;
+      document.getElementById('ptxt').value = '';
+      document.getElementById('uprev').style.display = 'none';
+      document.getElementById('upimg').src = '';
+      document.getElementById('fileIn').value = '';
+      document.getElementById('statusSteps').classList.remove('visible');
+      for (let i = 1; i <= 3; i++) {
+        const s = document.getElementById('step' + i);
+        if (s) { s.style.display = 'flex'; s.classList.remove('active', 'done'); }
+      }
+      document.getElementById('step1txt').textContent = 'identifying product…';
+      document.getElementById('step2txt').textContent = 'searching Google Images…';
+      document.getElementById('step3txt').textContent = 'placing in setup…';
+      document.getElementById('sbtn').style.display = 'flex';
+      const chips = CHIPS[type] || ['premium quality', 'minimalist', 'RGB / gamer'];
+      document.getElementById('mChips').innerHTML = chips.map(c => `<span class="chip" onclick="setChip(\'${c}\')">${c}</span>`).join('');
+      switchTab('prompt');
+      document.getElementById('overlay').classList.add('open');
+      setTimeout(() => document.getElementById('ptxt').focus(), 150);
+    }
+
+    function closeModal() { document.getElementById('overlay').classList.remove('open'); activeId = null; }
+    function onBg(e) { if (e.target === document.getElementById('overlay')) closeModal(); }
+    function switchTab(t) {
+      activeTab = t;
+      ['P', 'U'].forEach(x => document.getElementById('tab' + x).className = 'm-tab' + (t === (x === 'P' ? 'prompt' : 'upload') ? ' active' : ''));
+      ['P', 'U'].forEach(x => document.getElementById('pane' + x).className = 'm-pane' + (t === (x === 'P' ? 'prompt' : 'upload') ? ' active' : ''));
+    }
+    function setChip(v) { document.getElementById('ptxt').value = v; }
+
+    function onFile(e) {
+      const f = e.target.files[0]; if (!f) return;
+      fileMime = f.type;
+      const r = new FileReader();
+      r.onload = ev => { fileB64 = ev.target.result.split(',')[1]; document.getElementById('upimg').src = ev.target.result; document.getElementById('uprev').style.display = 'block'; };
+      r.readAsDataURL(f);
+    }
+    const uz = document.getElementById('upZone');
+    uz.addEventListener('dragover', e => { e.preventDefault(); uz.classList.add('drag') });
+    uz.addEventListener('dragleave', () => uz.classList.remove('drag'));
+    uz.addEventListener('drop', e => {
+      e.preventDefault(); uz.classList.remove('drag');
+      const f = e.dataTransfer.files[0];
+      if (f && f.type.startsWith('image/')) {
+        fileMime = f.type;
+        const r = new FileReader();
+        r.onload = ev => { fileB64 = ev.target.result.split(',')[1]; document.getElementById('upimg').src = ev.target.result; document.getElementById('uprev').style.display = 'block'; };
+        r.readAsDataURL(f);
+      }
+    });
+
+    function setStep(n) {
+      for (let i = 1; i <= 3; i++) {
+        const el = document.getElementById('step' + i);
+        if (!el) continue;
+        el.classList.remove('active', 'done');
+        if (i < n) el.classList.add('done');
+        else if (i === n) el.classList.add('active');
+      }
+    }
+
+    // ══════════════════════════════════════════════════════════════
+    // ── CORE PIPELINE: Gemini identifies → Google fetches image ───
+    // ══════════════════════════════════════════════════════════════
+    async function submit() {
+      if (!activeId) return;
+      const type = document.getElementById(activeId).dataset.type;
+      const prompt = document.getElementById('ptxt').value.trim();
+      if (activeTab === 'prompt' && !prompt) { toast('Describe what you want first'); return; }
+      if (activeTab === 'upload' && !fileB64) { toast('Select an image first'); return; }
+
+      const sid = activeId;
+      document.getElementById('statusSteps').classList.add('visible');
+      document.getElementById('sbtn').style.display = 'none';
+      setStep(1);
+      document.getElementById('overlay').classList.remove('open');
+      activeId = null;
+      setLoading(sid, true);
+
+      try {
+        // STEP 1: Gemini identifies the exact product
+        const product = activeTab === 'upload'
+          ? await geminiIdentifyImage(type, fileB64, fileMime)
+          : await geminiIdentifyPrompt(type, prompt);
+
+        setStep(2);
+
+        // STEP 2: Google Image Search fetches real product photo
+        const imageUrl = await googleImageSearch(`${product.brand} ${product.name} product photo white background`);
+
+        setStep(3);
+
+        // STEP 3: Place in slot
+        placeInSlot(sid, product, imageUrl, activeTab === 'upload' ? fileB64 : null, fileMime);
+
+      } catch (err) {
+        setLoading(sid, false);
+        console.error('Pipeline error:', err);
+        toast('Error: ' + err.message);
+      }
+    }
+
+    // ── GEMINI: TEXT → PRODUCT ────────────────────────────────────
+    async function geminiIdentifyPrompt(type, prompt) {
+      const payload = {
+        contents: [{ role: 'user', parts: [{ text: `Category: ${type}\nUser wants: ${prompt}` }] }],
+        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+        generationConfig: PRODUCT_SCHEMA
+      };
+      return await callGemini(payload);
+    }
+
+    // ── GEMINI: IMAGE → PRODUCT ───────────────────────────────────
+    async function geminiIdentifyImage(type, b64, mime) {
+      const payload = {
+        contents: [{
+          role: 'user',
+          parts: [
+            { inlineData: { mimeType: mime, data: b64 } },
+            { text: `Identify this ${type} from the image. Return exact brand and model name.` }
+          ]
+        }],
+        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+        generationConfig: PRODUCT_SCHEMA
+      };
+      return await callGemini(payload);
+    }
+
+    // ── GEMINI CALLER ─────────────────────────────────────────────
+    async function callGemini(payload) {
+      const res = await fetch(GEMINI_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) {
+        const err = await res.text();
+        throw new Error('Gemini error ' + res.status + ': ' + err.slice(0, 200));
+      }
+      const d = await res.json();
+      const text = d.candidates[0].content.parts[0].text;
+      return JSON.parse(text.replace(/```json|```/g, '').trim());
+    }
+
+    // ── GOOGLE IMAGE SEARCH ───────────────────────────────────────
+    async function googleImageSearch(query) {
+      const url = `https://www.googleapis.com/customsearch/v1?key=${GOOGLE_API_KEY}&cx=${GOOGLE_CX}&searchType=image&q=${encodeURIComponent(query)}&num=10&imgType=photo&safe=active`;
+      try {
+        const res = await fetch(url);
+        if (!res.ok) { console.warn('Google image search failed:', res.status); return null; }
+        const data = await res.json();
+        if (!data.items || !data.items.length) return null;
+        // Return first image that loads
+        for (const item of data.items) {
+          const ok = await new Promise(resolve => {
+            const img = new Image();
+            img.onload = () => resolve(true);
+            img.onerror = () => resolve(false);
+            img.src = item.link;
+            setTimeout(() => resolve(false), 4000);
+          });
+          if (ok) return item.link;
+        }
+      } catch (e) { console.warn('Google image search error:', e); }
+      return null;
+    }
+
+    // ── PLACE IN SLOT ─────────────────────────────────────────────
+    function placeInSlot(id, data, imageUrl, userImgB64, userImgMime) {
+      const s = document.getElementById(id);
+      s.classList.remove('loading');
+      s.classList.add('filled');
+      slotData[id] = data;
+      const btn = s.querySelector('.slot-btn');
+      const fallback = data.emoji || '📦';
+
+      if (userImgB64 && userImgMime) {
+        btn.innerHTML = `<img class="slot-img" src="data:${userImgMime};base64,${userImgB64}" alt="${data.name}">`;
+      } else if (imageUrl) {
+        btn.innerHTML = `<img class="slot-img" src="${imageUrl}" alt="${data.name}"
+          style="object-fit:contain;background:#fff;padding:4px;border-radius:50%;"
+          onerror="this.onerror=null;this.outerHTML='<span class=\"slot-emoji\">${fallback}</span>'">`;
+      } else {
+        btn.innerHTML = `<span class="slot-emoji">${fallback}</span>`;
+      }
+
+      const lbl = s.querySelector('.slot-label');
+      if (lbl) { lbl.textContent = data.name.length > 14 ? data.name.slice(0, 13) + '…' : data.name; lbl.style.color = 'var(--text2)'; }
+      s.onclick = () => openModal(id);
+      updateSummary();
+      toast('✓ ' + data.brand + ' ' + data.name + (imageUrl ? '' : ' (no image found)'));
+    }
+
+    function setLoading(id, on) {
+      const s = document.getElementById(id);
+      const btn = s.querySelector('.slot-btn');
+      if (on) { btn.innerHTML = '<div class="slot-spinner"></div>'; s.classList.add('loading'); s.onclick = null; }
+      else { btn.innerHTML = '<div class="plus-icon">+</div>'; s.classList.remove('loading'); s.onclick = () => openModal(id); }
+    }
+
+    function updateSummary() {
+      const c = document.getElementById('sumItems');
+      const e = Object.entries(slotData);
+      if (!e.length) { c.innerHTML = '<span class="sum-empty">Nothing added yet — click any + to start</span>'; updateCost(); return; }
+      c.innerHTML = e.map(([id, d]) => {
+        const q = encodeURIComponent(`${d.brand} ${d.name}`);
+        return `<div class="sum-pill">
+          <div class="sum-dot"></div>
+          ${d.brand} ${d.name}
+          <span style="color:var(--text3);margin-left:4px;font-size:10px">${d.price || ''}</span>
+          <a class="buy-link" href="https://www.amazon.com/s?k=${q}" target="_blank" title="Find on Amazon">↗ buy</a>
+        </div>`;
+      }).join('');
+      updateCost();
+    }
+
+    function clearAll() {
+      if (!confirm('Clear all slots?')) return;
+      document.querySelectorAll('.slot').forEach(s => {
+        const id = s.id; const lbl = s.querySelector('.slot-label');
+        s.classList.remove('filled', 'loading');
+        const btn = s.querySelector('.slot-btn');
+        if (btn) btn.innerHTML = '<div class="plus-icon">+</div>';
+        if (lbl) { lbl.textContent = s.dataset.type ? s.dataset.type.toLowerCase().split('/')[0].trim() : ''; lbl.style.color = ''; }
+        s.onclick = () => openModal(id);
+        delete slotData[id];
+      });
+      updateSummary();
+    }
+
+    function exportSetup() {
+      const e = Object.entries(slotData);
+      if (!e.length) { toast('Nothing to export yet'); return; }
+      let t = '=== MY SETUP ===\n\n';
+      e.forEach(([id, d]) => { const s = document.getElementById(id); t += `${s.dataset.type}\n  ${d.brand} ${d.name}  ${d.price || ''}\n  ${d.short || ''}\n\n`; });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([t], { type: 'text/plain' }));
+      a.download = 'my-setup.txt'; a.click();
+    }
+
+    function toast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.classList.add('show');
+      clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 3000);
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeModal();
+      if ((e.metaKey || e.ctrlKey) && e.key === 'Enter' && document.getElementById('overlay').classList.contains('open')) submit();
+    });
+
+    // ══════════════════════════════════════════════════════════════
+    // ── FEATURE: TOTAL COST COUNTER ───────────────────────────────
+    // ══════════════════════════════════════════════════════════════
+    function updateCost() {
+      let total = 0;
+      Object.values(slotData).forEach(d => {
+        if (d.price) {
+          const num = parseFloat(d.price.replace(/[^0-9.]/g, ''));
+          if (!isNaN(num)) total += num;
+        }
+      });
+      const badge = document.getElementById('costBadge');
+      const el = document.getElementById('costTotal');
+      if (total > 0) {
+        el.textContent = '$' + total.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+        badge.classList.add('has-cost');
+      } else {
+        el.textContent = '$0';
+        badge.classList.remove('has-cost');
+      }
+    }
+
+    // ══════════════════════════════════════════════════════════════
+    // ── FEATURE: THEME PRESETS ────────────────────────────────────
+    // ══════════════════════════════════════════════════════════════
+    const THEMES = {
+      white: 'all-white clean minimal aesthetic',
+      black: 'all-black stealth dark minimal aesthetic',
+      rgb: 'RGB gaming colorful vibrant aesthetic',
+      wood: 'natural wood warm cozy minimal aesthetic',
+      studio: 'professional creator studio podcast setup',
+      cyber: 'cyberpunk neon purple futuristic aesthetic',
+    };
+    let activeTheme = null;
+
+    function applyTheme(key) {
+      activeTheme = key;
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+      event.currentTarget.classList.add('active');
+      const ab = document.getElementById('abInput');
+      ab.placeholder = `e.g. $2000 ${THEMES[key]} setup…`;
+      toast('Theme set: ' + THEMES[key]);
+    }
+
+    // ══════════════════════════════════════════════════════════════
+    // ── FEATURE: AI FULL BUILD ────────────────────────────────────
+    // ══════════════════════════════════════════════════════════════
+    const ALL_SLOTS = [
+      'slot-monitor-main', 'slot-monitor-l', 'slot-monitor-r',
+      'slot-pc', 'slot-keyboard', 'slot-mouse', 'slot-deskmat',
+      'slot-headset', 'slot-speaker-l', 'slot-speaker-r',
+      'slot-mic', 'slot-webcam', 'slot-lamp', 'slot-chair', 'slot-desk'
+    ];
+
+    async function autoBuild() {
+      const prompt = document.getElementById('abInput').value.trim();
+      if (!prompt) { toast('Describe your setup first'); return; }
+
+      const btn = document.getElementById('abBtn');
+      btn.disabled = true;
+
+      const overlay = document.getElementById('abOverlay');
+      overlay.classList.add('open');
+
+      const slotsEl = document.getElementById('abSlots');
+      slotsEl.innerHTML = ALL_SLOTS.map(id => {
+        const slot = document.getElementById(id);
+        const label = slot ? slot.dataset.type.split('/')[0].trim() : id;
+        return `<span class="ab-slot-tag" id="abtag-${id}">${label}</span>`;
+      }).join('');
+
+      document.getElementById('abStatus').textContent = 'asking Gemini for components…';
+      document.getElementById('abBar').style.width = '5%';
+
+      try {
+        const themeHint = activeTheme ? ' Theme: ' + THEMES[activeTheme] + '.' : '';
+        const slotList = ALL_SLOTS.map(id => {
+          const s = document.getElementById(id);
+          return `${id} (${s ? s.dataset.type : id})`;
+        }).join(', ');
+
+        const sysPrompt = `You are a PC/desk setup expert. Return ONLY a valid JSON array, no markdown. Fill exactly these slot IDs with real specific products: ${slotList}. Format: [{"slotId":"...","name":"exact model","brand":"brand","price":"$XXX","emoji":"emoji","short":"one sentence"}]`;
+
+        const payload = {
+          contents: [{ role: 'user', parts: [{ text: `Build a complete setup for: "${prompt}".${themeHint}` }] }],
+          systemInstruction: { parts: [{ text: sysPrompt }] },
+          generationConfig: {
+            responseMimeType: 'application/json',
+            responseSchema: {
+              type: 'ARRAY',
+              items: {
+                type: 'OBJECT',
+                properties: {
+                  slotId: { type: 'STRING' },
+                  name: { type: 'STRING' },
+                  brand: { type: 'STRING' },
+                  price: { type: 'STRING' },
+                  emoji: { type: 'STRING' },
+                  short: { type: 'STRING' }
+                },
+                required: ['slotId', 'name', 'brand', 'price', 'emoji', 'short']
+              }
+            }
+          }
+        };
+
+        document.getElementById('abBar').style.width = '20%';
+        const components = await callGemini(payload);
+        document.getElementById('abBar').style.width = '40%';
+        document.getElementById('abStatus').textContent = 'fetching images…';
+
+        for (let i = 0; i < components.length; i++) {
+          const comp = components[i];
+          const tagEl = document.getElementById('abtag-' + comp.slotId);
+          if (tagEl) tagEl.classList.add('active');
+
+          document.getElementById('abStatus').textContent = `placing ${comp.brand} ${comp.name}…`;
+
+          const imgUrl = await googleImageSearch(`${comp.brand} ${comp.name} product photo`);
+          const slot = document.getElementById(comp.slotId);
+          if (slot) placeInSlot(comp.slotId, comp, imgUrl, null, null);
+
+          if (tagEl) { tagEl.classList.remove('active'); tagEl.classList.add('done'); }
+          document.getElementById('abBar').style.width = (40 + Math.round(55 * (i + 1) / components.length)) + '%';
+          await new Promise(r => setTimeout(r, 150));
+        }
+
+        document.getElementById('abBar').style.width = '100%';
+        document.getElementById('abStatus').textContent = 'done!';
+        await new Promise(r => setTimeout(r, 700));
+
+      } catch (err) {
+        console.error(err);
+        toast('Auto-build error: ' + err.message);
+      }
+
+      overlay.classList.remove('open');
+      btn.disabled = false;
+    }
+
+    // ══════════════════════════════════════════════════════════════
+    // ── FEATURE: SETUP RATING ─────────────────────────────────────
+    // ══════════════════════════════════════════════════════════════
+    async function rateSetup() {
+      const entries = Object.entries(slotData);
+      if (entries.length < 3) { toast('Add at least 3 components first'); return; }
+
+      const panel = document.getElementById('ratingPanel');
+      panel.classList.add('visible');
+      document.getElementById('ratingScore').textContent = '…';
+      document.getElementById('ratingBars').innerHTML = '<div style="font-size:12px;color:var(--text3);font-family:JetBrains Mono,monospace">rating your setup…</div>';
+      document.getElementById('ratingText').textContent = '';
+
+      const buildList = entries.map(([id, d]) => {
+        const s = document.getElementById(id);
+        return `${s.dataset.type}: ${d.brand} ${d.name} (${d.price || '?'})`;
+      }).join('\n');
+
+      try {
+        const ratingSchema = {
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: 'OBJECT',
+            properties: {
+              score: { type: 'STRING' },
+              aesthetics: { type: 'INTEGER' },
+              performance: { type: 'INTEGER' },
+              value: { type: 'INTEGER' },
+              ergonomics: { type: 'INTEGER' },
+              comment: { type: 'STRING' }
+            },
+            required: ['score', 'aesthetics', 'performance', 'value', 'ergonomics', 'comment']
+          }
+        };
+
+        const payload = {
+          contents: [{ role: 'user', parts: [{ text: `Rate this PC/desk setup:\n${buildList}` }] }],
+          systemInstruction: { parts: [{ text: 'You are a setup review expert. Rate the setup out of 10. All score fields are integers 0-100. score is a string like "8.5/10". comment is 2-3 sentences.' }] },
+          generationConfig: ratingSchema
+        };
+
+        const result = await callGemini(payload);
+
+        document.getElementById('ratingScore').textContent = result.score || '?/10';
+
+        const bars = [
+          { label: 'aesthetics', val: result.aesthetics || 0 },
+          { label: 'performance', val: result.performance || 0 },
+          { label: 'value', val: result.value || 0 },
+          { label: 'ergonomics', val: result.ergonomics || 0 },
+        ];
+
+        document.getElementById('ratingBars').innerHTML = bars.map(b => `
+          <div class="rating-row">
+            <div class="rating-row-label">${b.label}</div>
+            <div class="rating-bar-track"><div class="rating-bar-fill" style="width:0%" data-target="${b.val}%"></div></div>
+            <div style="font-size:11px;color:var(--text3);font-family:'JetBrains Mono',monospace;width:32px;text-align:right">${b.val}</div>
+          </div>`).join('');
+
+        document.getElementById('ratingText').textContent = result.comment || '';
+
+        setTimeout(() => {
+          document.querySelectorAll('.rating-bar-fill').forEach(el => { el.style.width = el.dataset.target; });
+        }, 50);
+
+      } catch (err) {
+        document.getElementById('ratingBars').innerHTML = `<div style="font-size:12px;color:var(--text3)">${err.message}</div>`;
+      }
+    }
+
+    // ══════════════════════════════════════════════════════════════
+    // ── FEATURE: SAVE / LOAD BUILD ────────────────────────────────
+    // ══════════════════════════════════════════════════════════════
+    function openSaveLoad() {
+      document.getElementById('slData').value = Object.keys(slotData).length ? JSON.stringify(slotData, null, 2) : '';
+      document.getElementById('slOverlay').classList.add('open');
+    }
+    function closeSaveLoad() { document.getElementById('slOverlay').classList.remove('open'); }
+
+    function saveBuild() {
+      const ta = document.getElementById('slData');
+      ta.value = JSON.stringify(slotData, null, 2);
+      ta.select();
+      document.execCommand('copy');
+      toast('Build copied to clipboard!');
+    }
+
+    function loadBuild() {
+      try {
+        const data = JSON.parse(document.getElementById('slData').value);
+        document.querySelectorAll('.slot').forEach(s => {
+          s.classList.remove('filled', 'loading');
+          const btn = s.querySelector('.slot-btn');
+          if (btn) btn.innerHTML = '<div class="plus-icon">+</div>';
+          const lbl = s.querySelector('.slot-label');
+          if (lbl) { lbl.textContent = s.dataset.type ? s.dataset.type.toLowerCase().split('/')[0].trim() : ''; lbl.style.color = ''; }
+          const id = s.id;
+          s.onclick = () => openModal(id);
+        });
+        Object.keys(slotData).forEach(k => delete slotData[k]);
+
+        Object.entries(data).forEach(([id, d]) => {
+          const s = document.getElementById(id);
+          if (!s) return;
+          slotData[id] = d;
+          s.classList.add('filled');
+          const btn = s.querySelector('.slot-btn');
+          btn.innerHTML = `<span class="slot-emoji">${d.emoji || '📦'}</span>`;
+          const lbl = s.querySelector('.slot-label');
+          if (lbl) { lbl.textContent = d.name.length > 14 ? d.name.slice(0, 13) + '…' : d.name; lbl.style.color = 'var(--text2)'; }
+          s.onclick = () => openModal(id);
+        });
+
+        updateSummary();
+        closeSaveLoad();
+        toast('Build loaded!');
+      } catch (e) {
+        toast('Invalid JSON — check the data');
+      }
+    }
+  </script>
+</body>
+
+</html>
